@@ -24,7 +24,17 @@ class FoodResource extends JsonResource
             // The product's own fields
             'attributes' => [
                 'product' => $this->product,
-                'description' => $this->description,
+
+                // Shown on the detail page only:
+                // hidden on the list endpoints
+                'description' => $this->when(
+                    ! $request->routeIs([
+                        'products.index',
+                        'users.products.index',
+                    ]),
+                    $this->description
+                ),
+
                 'status' => $this->status,
                 'createdAt' => $this->created_at,
                 'updatedAt' => $this->updated_at,
@@ -42,8 +52,11 @@ class FoodResource extends JsonResource
 
             // Link to this product
             'links' => [
-            'self' => url('/api/v1/products/' . $this->id),
+                'self' => url('/api/v1/products/' . $this->id),
             ],
+
+            // Link to the author's own endpoint
+            'authorLink' => url('/api/v1/authors/' . $this->user_id),
         ];
     }
 }

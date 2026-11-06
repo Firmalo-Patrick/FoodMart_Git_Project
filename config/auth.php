@@ -11,7 +11,7 @@ return [
     */
 
     'defaults' => [
-        // Every request uses the API guard by default
+        // API authentication is the default guard
         'guard' => env('AUTH_GUARD', 'api'),
 
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
@@ -49,7 +49,7 @@ return [
 
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            'model' => User::class,
         ],
 
     ],
