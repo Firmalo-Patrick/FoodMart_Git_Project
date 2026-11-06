@@ -16,26 +16,34 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
 
-        // Runs after the other routes are registered
+        // Register API v1 routes
         then: function () {
-            // Version 1 of the API: every URL starts with /api/v1
+
             Route::middleware('api')
                 ->prefix('api/v1')
                 ->group(base_path('routes/api_v1.php'));
 
-            // Future versions are registered the same way:
-            // Route::middleware('api')
-            //     ->prefix('api/v2')
-            //     ->group(base_path('routes/api_v2.php'));
         },
     )
+
     ->withMiddleware(function (Middleware $middleware): void {
-        //
-    })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        // Always answer with JSON (never an HTML page) for URLs
-        // that start with api/
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*'),
+
+        // Prevent API requests from redirecting to a login page
+        $middleware->redirectGuestsTo(
+            fn (Request $request) =>
+                $request->is('api/*') ? null : route('login')
         );
-    })->create();
+
+    })
+
+    ->withExceptions(function (Exceptions $exceptions): void {
+
+        // Always return JSON for API requests
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, Throwable $exception) =>
+                $request->is('api/*')
+        );
+
+    })
+
+    ->create();
