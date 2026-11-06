@@ -10,7 +10,7 @@ Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
 });
 
-// Protected routes: the auth:api middleware rejects requests without a valid token (401)
+// Protected routes: requires a valid JWT token
 Route::middleware('auth:api')->group(function () {
 
     Route::prefix('auth')->group(function () {
@@ -19,6 +19,9 @@ Route::middleware('auth:api')->group(function () {
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 
-    Route::apiResource('products', FoodController::class)->only(['index']);
+    // GET /api/v1/products
+    // GET /api/v1/products/{product}
+    Route::apiResource('products', FoodController::class)
+        ->only(['index', 'show']);
 
 });
