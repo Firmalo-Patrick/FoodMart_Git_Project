@@ -1,11 +1,15 @@
+
+# Auto detect text files and perform LF normalization
 * text=auto eol=lf
 
+# Laravel file types
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html
 *.md diff=markdown
 *.php diff=php
 
+# Exclude files from Git archives
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
