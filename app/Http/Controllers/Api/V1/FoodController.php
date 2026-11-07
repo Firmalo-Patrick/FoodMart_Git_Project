@@ -80,14 +80,18 @@ class FoodController extends APIController
 
     /**
      * PATCH /api/v1/foods/{food}
-     * Updates only the fields that were sent (see UpdateFoodRequest).
+     * Updates only the fields that were sent, but only if the policy alloes it.
      */
     public function update(UpdateFoodRequest $request, Food $food)
     {
-        // mappedAttributes() returns only the keys present in the request
-        $food->update(
-            $request->mappedAttributes());
+        // Ask FoodPolicy::update() (owner, or a user holding the broader ability)
+        if ($this->isAble('update', $food)) {
+            $food->update($request->mappedAttributes());
 
-        return new FoodResource($food);
+            return new FoodResource($food);
+        }
+
+        return $this->notAuthorized(
+            'You are not authorized to update that resource.');
     }
 }
