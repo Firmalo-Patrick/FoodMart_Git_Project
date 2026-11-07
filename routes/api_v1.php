@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\FoodController;
 use App\Http\Controllers\Api\V1\AuthorsController;
+use App\Http\Controllers\Api\V1\UserFoodsController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes: no token needed
@@ -22,9 +23,9 @@ Route::middleware('auth:api')->group(function () {
     });
 
     // Products: list and show
-    // GET /api/v1/products
-    // GET /api/v1/products/{product}
-    Route::apiResource('products', FoodController::class)
+    // GET /api/v1/foods
+    // GET /api/v1/foods/{food}
+    Route::apiResource('foods', FoodController::class)
         ->only(['index', 'show']);
 
     // Authors: list and show
@@ -33,4 +34,10 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('authors', AuthorsController::class)
         ->only(['index', 'show']);
 
+    // Foods of one user
+    // GET /api/v1/users/{user}/foods
+    Route::get(
+        'users/{user}/foods',
+        [UserFoodsController::class, 'index']
+    )->name('users.foods.index');
 });

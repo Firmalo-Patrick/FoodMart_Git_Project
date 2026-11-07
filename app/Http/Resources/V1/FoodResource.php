@@ -14,25 +14,24 @@ class FoodResource extends JsonResource
     /**
      * Build the array that becomes the JSON response.
      */
-    public function toArray(Request $request): array
+       public function toArray(Request $request): array
     {
         return [
             // What kind of object this is
-            'type' => 'product',
+            'type' => 'food',
 
             'id' => $this->id,
 
-            // The product's own fields
-            // Renamed to camelCase for the client
+            // The food's own fields
             'attributes' => [
-                'product' => $this->food_name,
+                'food' => $this->food_name,
 
-                // Shown on the detail page only:
-                // hidden on the list endpoints
+                // Shown on the detail page only
+                // Hidden on list endpoints
                 'description' => $this->when(
                     ! $request->routeIs([
-                        'products.index',
-                        'users.products.index',
+                        'foods.index',
+                        'users.foods.index',
                     ]),
                     $this->description
                 ),
@@ -52,7 +51,7 @@ class FoodResource extends JsonResource
                         'id' => $this->user_id,
                     ],
 
-                    // Link to the author's own endpoint
+                    // Link to the author's endpoint
                     'links' => [
                         'self' => route(
                             'authors.show',
@@ -62,19 +61,18 @@ class FoodResource extends JsonResource
                 ],
             ],
 
-            // The author object is included only when
-            // the author relationship has been loaded
+            // Include author only when relationship is loaded
             'includes' => [
                 'author' => new UserResource(
                     $this->whenLoaded('author')
                 ),
             ],
 
-            // Link to this product
+            // Link to this food
             'links' => [
                 'self' => route(
-                    'products.show',
-                    ['product' => $this->id]
+                    'foods.show',
+                    ['food' => $this->id]
                 ),
             ],
         ];

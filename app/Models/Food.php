@@ -3,10 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Http\Filters\V1\QueryFilter;
+use App\Http\Filters\V1\FoodFilter;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -18,7 +17,8 @@ class Food extends Model
     use HasFactory;
 
     /**
-     * The user who wrote the food. Each food belongs to one user,
+     * The user who wrote the food.
+     * Each food belongs to one user,
      * found through the user_id column.
      */
     public function author(): BelongsTo
@@ -27,10 +27,13 @@ class Food extends Model
     }
 
     /**
-     * Query scope: Product::filter($filters) applies the filters sent in the URL.
+     * Query scope:
+     * Food::filter($filters) applies the filters sent in the URL.
      */
-    public function scopeFilter(Builder $builder, QueryFilter $filters): Builder
-    {
+    public function scopeFilter(
+        Builder $builder,
+        FoodFilter $filters
+    ): Builder {
         return $filters->apply($builder);
     }
 }
