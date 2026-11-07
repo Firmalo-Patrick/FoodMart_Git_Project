@@ -27,6 +27,8 @@ Route::middleware('auth:api')->group(function () {
     // GET /api/v1/foods/{food}
     Route::apiResource('foods', FoodController::class)
         ->only(['index', 'show', 'store', 'destroy']);
+        // PUT replaces the whole food (our own methid name: replace)
+        Route::put('foods/{food}', [FoodController::class, 'replace']);
 
     // Authors: list and show
     // GET /api/v1/authors

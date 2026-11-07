@@ -6,6 +6,7 @@ use App\Models\Food;
 use App\Http\Resources\V1\FoodResource;
 use App\Http\Filters\V1\FoodFilter;
 use App\Http\Requests\Api\V1\StoreFoodRequest;
+use App\Http\Requests\Api\V1\ReplaceFoodRequest;
 
 class FoodController extends APIController
 {
@@ -34,6 +35,18 @@ class FoodController extends APIController
         $food->delete();
 
         return $this->ok('Food successfully deleted.');
+    }
+
+    /**
+     * PUT /api/v1/foods/{food}
+     * Replaces the whole food: every field must be sent (see ReplaceFoodRequest).
+     */
+    public function replace(ReplaceFoodRequest $request, Food $food)
+    {
+        $food->update(
+            $request->mappedAttributes());
+
+        return new FoodResource($food);
     }
 
     /**
