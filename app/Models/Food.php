@@ -19,7 +19,7 @@ class Food extends Model
      * The user who wrote the food. Each food belongs to one user,
      * found through the user_id column.
      */
-    public function author(): BelongsTo
+    public function author()
     {
         return $this->belongsTo(User::class, 'user_id');
     }

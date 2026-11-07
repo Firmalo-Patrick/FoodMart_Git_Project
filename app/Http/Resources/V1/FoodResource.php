@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\V1\UserResource;
 
 /**
  * Transforms a Food model into the JSON structure our API returns.
@@ -23,7 +24,7 @@ class FoodResource extends JsonResource
 
             // The product's own fields
             'attributes' => [
-                'product' => $this->product,
+                'product' => $this->food_name,
 
                 // Shown on the detail page only:
                 // hidden on the list endpoints
@@ -48,6 +49,14 @@ class FoodResource extends JsonResource
                         'id' => $this->user_id,
                     ],
                 ],
+            ],
+
+            // Include author information only when requested
+            'includes' => [
+                'author' => $this->when(
+                    $this->whenLoaded('author'),
+                    fn () => new UserResource($this->author)
+                ),
             ],
 
             // Link to this product
