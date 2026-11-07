@@ -26,7 +26,7 @@ Route::middleware('auth:api')->group(function () {
     // GET /api/v1/foods
     // GET /api/v1/foods/{food}
     Route::apiResource('foods', FoodController::class)
-        ->only(['index', 'show']);
+        ->only(['index', 'show', 'store']);
 
     // Authors: list and show
     // GET /api/v1/authors

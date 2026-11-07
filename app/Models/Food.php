@@ -9,17 +9,24 @@ use App\Http\Filters\V1\FoodFilter;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * A product that belongs to a user (its author).
+ * A food that belongs to a user (its author).
  */
 class Food extends Model
 {
-    // Gives the model access to factories (used by seeders and tests).
     use HasFactory;
 
     /**
-     * The user who wrote the food.
-     * Each food belongs to one user,
-     * found through the user_id column.
+     * Allow these fields to be inserted or updated.
+     */
+    protected $fillable = [
+        'food_name',
+        'description',
+        'status',
+        'user_id',
+    ];
+
+    /**
+     * The user who created the food.
      */
     public function author(): BelongsTo
     {
@@ -27,8 +34,7 @@ class Food extends Model
     }
 
     /**
-     * Query scope:
-     * Food::filter($filters) applies the filters sent in the URL.
+     * Apply URL filters to the food query.
      */
     public function scopeFilter(
         Builder $builder,

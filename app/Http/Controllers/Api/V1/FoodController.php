@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\Food;
 use App\Http\Resources\V1\FoodResource;
 use App\Http\Filters\V1\FoodFilter;
+use App\Http\Requests\Api\V1\StoreFoodRequest;
 
 class FoodController extends APIController
 {
@@ -34,5 +35,16 @@ class FoodController extends APIController
         }
 
         return new FoodResource($product);
+    }
+
+    /**
+     * POST /api/v1/products
+     * Validates the body with StoreFoodRequest, then creates a new product.
+     * Laravel answers 201 Created automatically for a newly created resource.
+     */
+    public function store(StoreFoodRequest $request)
+    {
+        // mappedAttributes() converts the nested JSON into database columns
+        return new FoodResource(Food::create($request->mappedAttributes()));
     }
 }
