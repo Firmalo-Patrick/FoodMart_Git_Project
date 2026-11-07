@@ -10,41 +10,57 @@ use App\Http\Requests\Api\V1\StoreFoodRequest;
 class FoodController extends APIController
 {
     /**
-     * GET /api/v1/products
+     * GET /api/v1/foods
      *
-     * Returns a paginated list of products.
-     * Each product is transformed by FoodResource.
+     * Returns a paginated list of foods.
+     * Each food is transformed by FoodResource.
      */
     public function index(FoodFilter $filters)
     {
-        // Apply the filters from the URL (?Status=A, ?product=*x*, ?include=author ...)
-        return FoodResource::collection(Food::filter($filters)->paginate()
+        // Apply filters from the URL
+        // Example: ?status=A, ?food=*chicken*, ?include=author
+        return FoodResource::collection(
+            Food::filter($filters)->paginate()
         );
     }
 
     /**
-     * GET /api/v1/products/{product}
+     * DELETE /api/v1/foods/{food}
      *
-     * Returns one product.
+     * Deletes the food.
      */
-    public function show(Food $product)
+    public function destroy(Food $food)
     {
-        // ?include=author: load the author of this product
-        if ($this->include('author')) {
-            $product->load('author');
-        }
+        $food->delete();
 
-        return new FoodResource($product);
+        return $this->ok('Food successfully deleted.');
     }
 
     /**
-     * POST /api/v1/products
-     * Validates the body with StoreFoodRequest, then creates a new product.
-     * Laravel answers 201 Created automatically for a newly created resource.
+     * GET /api/v1/foods/{food}
+     *
+     * Returns one food.
+     */
+    public function show(Food $food)
+    {
+        // Load the author relationship
+        $food->load('author');
+
+        return new FoodResource($food);
+    }
+
+    /**
+     * POST /api/v1/foods
+     *
+     * Validates the request and creates a new food.
      */
     public function store(StoreFoodRequest $request)
     {
-        // mappedAttributes() converts the nested JSON into database columns
-        return new FoodResource(Food::create($request->mappedAttributes()));
+        // Convert JSON attributes into database columns
+        $food = Food::create(
+            $request->mappedAttributes()
+        );
+
+        return new FoodResource($food);
     }
 }
