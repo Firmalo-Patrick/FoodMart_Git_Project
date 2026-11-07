@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Create 10 fake users
+        // Create 10 fake regular users
         $users = User::factory(10)->create();
 
         // Create the test user only if it does not already exist
@@ -26,15 +26,27 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Test User',
                 'password' => bcrypt('password'),
                 'email_verified_at' => now(),
+                'is_manager' => false,
             ]
         );
 
-        // Add the test user to the collection of users
+        // Add the test user to the collection
         $users->push($testUser);
 
-        // Create 100 fake foods and distribute them among the users
+        // Create 100 fake foods and distribute them among users
         Food::factory(100)
             ->recycle($users)
             ->create();
+
+        // Create or update the manager account
+        User::updateOrCreate(
+            ['email' => 'manager@manager.com'],
+            [
+                'name' => 'The Manager',
+                'password' => bcrypt('password'),
+                'is_manager' => true,
+                'email_verified_at' => now(),
+            ]
+        );
     }
 }
