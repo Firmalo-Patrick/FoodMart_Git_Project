@@ -23,6 +23,7 @@ class FoodResource extends JsonResource
             'id' => $this->id,
 
             // The product's own fields
+            // Renamed to camelCase for the client
             'attributes' => [
                 'product' => $this->food_name,
 
@@ -37,7 +38,9 @@ class FoodResource extends JsonResource
                 ),
 
                 'status' => $this->status,
+
                 'createdAt' => $this->created_at,
+
                 'updatedAt' => $this->updated_at,
             ],
 
@@ -48,24 +51,32 @@ class FoodResource extends JsonResource
                         'type' => 'user',
                         'id' => $this->user_id,
                     ],
+
+                    // Link to the author's own endpoint
+                    'links' => [
+                        'self' => route(
+                            'authors.show',
+                            ['author' => $this->user_id]
+                        ),
+                    ],
                 ],
             ],
 
-            // Include author information only when requested
+            // The author object is included only when
+            // the author relationship has been loaded
             'includes' => [
-                'author' => $this->when(
-                    $this->whenLoaded('author'),
-                    fn () => new UserResource($this->author)
+                'author' => new UserResource(
+                    $this->whenLoaded('author')
                 ),
             ],
 
             // Link to this product
             'links' => [
-                'self' => url('/api/v1/products/' . $this->id),
+                'self' => route(
+                    'products.show',
+                    ['product' => $this->id]
+                ),
             ],
-
-            // Link to the author's own endpoint
-            'authorLink' => url('/api/v1/authors/' . $this->user_id),
         ];
     }
 }

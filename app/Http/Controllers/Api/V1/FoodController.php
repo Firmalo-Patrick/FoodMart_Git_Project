@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Food;
 use App\Http\Resources\V1\FoodResource;
+use App\Http\Filters\V1\FoodFilter;
 
 class FoodController extends APIController
 {
@@ -13,19 +14,10 @@ class FoodController extends APIController
      * Returns a paginated list of products.
      * Each product is transformed by FoodResource.
      */
-    public function index()
+    public function index(FoodFilter $filters)
     {
-        // Start the query
-        $query = Food::query();
-
-        // ?include=author: eager load the authors
-        if ($this->include('author')) {
-            $query->with('author');
-        }
-
-        // Return 15 products per page
-        return FoodResource::collection(
-            $query->paginate(15)
+        // Apply the filters from the URL (?Status=A, ?product=*x*, ?include=author ...)
+        return FoodResource::collection(Food::filter($filters)->paginate()
         );
     }
 
