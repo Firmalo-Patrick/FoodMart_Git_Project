@@ -29,6 +29,8 @@ Route::middleware('auth:api')->group(function () {
         ->only(['index', 'show', 'store', 'destroy']);
         // PUT replaces the whole food (our own methid name: replace)
         Route::put('foods/{food}', [FoodController::class, 'replace']);
+        // PATCH updates only the that were sent
+        Route::patch('foods/{food}', [FoodController::class, 'update']);
 
     // Authors: list and show
     // GET /api/v1/authors

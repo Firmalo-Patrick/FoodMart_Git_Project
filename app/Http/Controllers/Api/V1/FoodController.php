@@ -7,6 +7,7 @@ use App\Http\Resources\V1\FoodResource;
 use App\Http\Filters\V1\FoodFilter;
 use App\Http\Requests\Api\V1\StoreFoodRequest;
 use App\Http\Requests\Api\V1\ReplaceFoodRequest;
+use App\Http\Requests\Api\V1\UpdateFoodRequest;
 
 class FoodController extends APIController
 {
@@ -73,6 +74,19 @@ class FoodController extends APIController
         $food = Food::create(
             $request->mappedAttributes()
         );
+
+        return new FoodResource($food);
+    }
+
+    /**
+     * PATCH /api/v1/foods/{food}
+     * Updates only the fields that were sent (see UpdateFoodRequest).
+     */
+    public function update(UpdateFoodRequest $request, Food $food)
+    {
+        // mappedAttributes() returns only the keys present in the request
+        $food->update(
+            $request->mappedAttributes());
 
         return new FoodResource($food);
     }
