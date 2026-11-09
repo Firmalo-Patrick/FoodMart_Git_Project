@@ -2,11 +2,12 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Policies\V1\Abilities;
+
 class StoreFoodRequest extends BaseFoodRequest
 {
     /**
-     * Who may send this request is decided later by FoodPolicy,
-     * so this class always allows it.
+     * Who may send this request is decided by FoodPolicy.
      */
     public function authorize(): bool
     {
@@ -18,14 +19,11 @@ class StoreFoodRequest extends BaseFoodRequest
      */
     public function rules(): array
     {
-        // Where the author ID comes from:
-        // the body on /foods,
-        // or the URL (merged into "user" below) on /users/{user}/foods.
         $userIdAttr = $this->routeIs('foods.store')
             ? 'data.relationships.user.data.id'
             : 'user';
 
-        return [
+        $rules = [
             'data' => 'required|array',
             'data.attributes' => 'required|array',
             'data.attributes.food' => 'required|string',
@@ -33,12 +31,18 @@ class StoreFoodRequest extends BaseFoodRequest
             'data.attributes.status' => 'required|string|in:A,C,H,X',
             $userIdAttr => 'required|integer|exists:users,id',
         ];
+
+        $user = $this->user();
+
+        if ($user && $user->tokenCan(Abilities::CreateOwnFood)) {
+            $rules[$userIdAttr] .= '|in:' . $user->id;
+        }
+
+        return $rules;
     }
 
     /**
      * Runs before validation.
-     * On /users/{user}/foods the author ID is in the URL,
-     * so we copy it into a "user" field that the rules above can validate.
      */
     protected function prepareForValidation(): void
     {

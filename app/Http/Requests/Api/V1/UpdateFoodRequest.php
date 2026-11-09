@@ -2,10 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
-/**
- * Validates the body of PATCH /foods/{food}:
- * only the fields sent are checked.
- */
+use App\Policies\V1\Abilities;
+
 class UpdateFoodRequest extends BaseFoodRequest
 {
     public function authorize(): bool
@@ -15,12 +13,13 @@ class UpdateFoodRequest extends BaseFoodRequest
 
     /**
      * Validation rules for updating a food.
-     * "sometimes" means:
-     * validate the field only when it was sent.
      */
     public function rules(): array
     {
-        return [
+        $rules = [
+            'data' => 'required|array',
+            'data.attributes' => 'sometimes|array',
+
             'data.attributes.food' =>
                 'sometimes|string',
 
@@ -33,5 +32,14 @@ class UpdateFoodRequest extends BaseFoodRequest
             'data.relationships.user.data.id' =>
                 'sometimes|integer|exists:users,id',
         ];
+
+        $user = $this->user();
+
+        // Regular users cannot change the author.
+        if ($user && $user->tokenCan(Abilities::UpdateOwnFood)) {
+            $rules['data.relationships.user'] = 'prohibited';
+        }
+
+        return $rules;
     }
 }

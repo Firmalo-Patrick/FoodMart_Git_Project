@@ -4,7 +4,7 @@ namespace App\Policies\V1;
 
 use App\Models\Food;
 use App\Models\User;
-use App\Permissions\V1\Abilities;
+use App\Policies\V1\Abilities;
 
 /**
  * Authorization rules for foods.
