@@ -21,9 +21,6 @@ class User extends Authenticatable implements JWTSubject
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     */
     protected function casts(): array
     {
         return [
@@ -42,16 +39,18 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
-     * Get the JWT identifier.
+     * Relationship used for nested food route binding.
      */
+    public function food(): HasMany
+    {
+        return $this->foods();
+    }
+
     public function getJWTIdentifier()
     {
         return $this->getKey();
     }
 
-    /**
-     * Get custom JWT claims.
-     */
     public function getJWTCustomClaims(): array
     {
         return [
@@ -59,9 +58,6 @@ class User extends Authenticatable implements JWTSubject
         ];
     }
 
-    /**
-     * Apply filters to the user query.
-     */
     public function scopeFilter(
         Builder $builder,
         QueryFilter $filters
@@ -69,9 +65,6 @@ class User extends Authenticatable implements JWTSubject
         return $filters->apply($builder);
     }
 
-    /**
-     * Check an ability stored in the JWT.
-     */
     public function tokenCan(string $ability): bool
     {
         try {

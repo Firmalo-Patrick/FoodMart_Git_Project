@@ -22,15 +22,25 @@ Route::middleware('auth:api')->group(function () {
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 
-    // Products: list and show
-    // GET /api/v1/foods
-    // GET /api/v1/foods/{food}
+    // Foods: list, show, create, and delete
+    // GET    /api/v1/foods
+    // GET    /api/v1/foods/{food}
+    // POST   /api/v1/foods
+    // DELETE /api/v1/foods/{food}
     Route::apiResource('foods', FoodController::class)
         ->only(['index', 'show', 'store', 'destroy']);
-        // PUT replaces the whole food (our own methid name: replace)
-        Route::put('foods/{food}', [FoodController::class, 'replace']);
-        // PATCH updates only the that were sent
-        Route::patch('foods/{food}', [FoodController::class, 'update']);
+
+    // PUT replaces the whole food
+    Route::put(
+        'foods/{food}',
+        [FoodController::class, 'replace']
+    );
+
+    // PATCH updates only the fields sent
+    Route::patch(
+        'foods/{food}',
+        [FoodController::class, 'update']
+    );
 
     // Authors: list and show
     // GET /api/v1/authors
@@ -38,10 +48,24 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('authors', AuthorsController::class)
         ->only(['index', 'show']);
 
-    // Foods of one user
-    // GET /api/v1/users/{user}/foods
-    Route::get(
-        'users/{user}/foods',
-        [UserFoodsController::class, 'index']
-    )->name('users.foods.index');
+    // Foods belonging to one user
+    // GET    /api/v1/users/{user}/foods
+    // POST   /api/v1/users/{user}/foods
+    // DELETE /api/v1/users/{user}/foods/{food}
+    Route::apiResource('users.foods', UserFoodsController::class)
+        ->only(['index', 'store', 'destroy'])
+        ->scoped();
+
+    // PUT replaces the whole food belonging to the specified user
+    Route::put(
+        'users/{user}/foods/{food}',
+        [UserFoodsController::class, 'replace']
+    )->scopeBindings();
+
+    // PATCH updates the food belonging to the specified user
+    Route::patch(
+        'users/{user}/foods/{food}',
+        [UserFoodsController::class, 'update']
+    )->scopeBindings();
+
 });

@@ -18,9 +18,11 @@ class ReplaceFoodRequest extends BaseFoodRequest
         return [
             'data' => 'required|array',
             'data.attributes' => 'required|array',
+
             'data.attributes.food' => 'required|string',
             'data.attributes.description' => 'required|string',
             'data.attributes.status' => 'required|string|in:A,C,H,X',
+
             'data.relationships' => 'required|array',
             'data.relationships.user' => 'required|array',
             'data.relationships.user.data' => 'required|array',
