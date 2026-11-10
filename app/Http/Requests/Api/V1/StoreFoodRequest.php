@@ -36,11 +36,11 @@ class StoreFoodRequest extends BaseFoodRequest
             'data.attributes.status' => 'required|string|in:A,C,H,X',
 
             // Regular users can only create food for themselves.
-            $userIdAttr => $userRule . '|in:' . $user->id,
+            $userIdAttr => $userRule . '|in:' . ($user?->id ?? 0),
         ];
 
         // Managers can create food for other users.
-        if ($user->tokenCan(Abilities::CreateFood)) {
+        if ($user?->tokenCan(Abilities::CreateFood)) {
             $rules[$userIdAttr] = $userRule;
         }
 
@@ -53,9 +53,51 @@ class StoreFoodRequest extends BaseFoodRequest
     protected function prepareForValidation(): void
     {
         if ($this->routeIs('users.foods.store')) {
-            $this->merge([
-                'user' => $this->route('user')->getKey(),
-            ]);
+            $user = $this->route('user');
+
+            if ($user) {
+                $this->merge([
+                    'user' => $user->getKey(),
+                ]);
+            }
         }
+    }
+
+    /**
+     * Descriptions and examples that Scribe shows in the documentation.
+     */
+    public function bodyParameters(): array
+    {
+        $documentation = [
+            'data.attributes.food_name' => [
+                'description' => 'The food name.',
+                'example' => 'Chicken Adobo',
+            ],
+
+            'data.attributes.description' => [
+                'description' => 'The food description.',
+                'example' => 'Filipino chicken dish.',
+            ],
+
+            'data.attributes.status' => [
+                'description' => 'The food status: A, C, H or X.',
+                'example' => 'A',
+            ],
+        ];
+
+        // User ID is sent in the body for /foods.
+        if ($this->routeIs('foods.store')) {
+            $documentation['data.relationships.user.data.id'] = [
+                'description' => 'The ID of the user assigned to the food.',
+                'example' => 1,
+            ];
+        } else {
+            $documentation['user'] = [
+                'description' => 'The user ID assigned through the route.',
+                'example' => 1,
+            ];
+        }
+
+        return $documentation;
     }
 }

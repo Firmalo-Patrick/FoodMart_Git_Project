@@ -12,7 +12,8 @@ class UpdateFoodRequest extends BaseFoodRequest
     }
 
     /**
-     * Validation rules for updating a food.
+     * Validation rules for updating a food (deny by default).
+     * Null-safe so Scribe can read the rules while no user i slogged in.
      */
     public function rules(): array
     {
@@ -36,7 +37,7 @@ class UpdateFoodRequest extends BaseFoodRequest
         $user = $this->user();
 
         // Managers may change the food author.
-        if ($user->tokenCan(Abilities::UpdateFood)) {
+        if ($this->user()?->tokenCan(Abilities::UpdateFood)) {
             $rules['data.relationships.user.data.id'] =
                 'sometimes|integer|exists:users,id';
         }

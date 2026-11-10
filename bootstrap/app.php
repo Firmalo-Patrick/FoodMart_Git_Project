@@ -7,16 +7,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
+
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
 
-        // Default API routes are disabled:
+        // Default API routes are disabled.
         // api: __DIR__.'/../routes/api.php',
 
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
 
-        // Register API v1 routes
+        // Register API v1 routes.
         then: function () {
 
             Route::middleware('api')
@@ -28,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
     ->withMiddleware(function (Middleware $middleware): void {
 
-        // Prevent API requests from redirecting to a login page
+        // Prevent API requests from redirecting to a login page.
         $middleware->redirectGuestsTo(
             fn (Request $request) =>
                 $request->is('api/*') ? null : route('login')
@@ -38,9 +39,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
     ->withExceptions(function (Exceptions $exceptions): void {
 
-        // Always return JSON for API requests
+        // Always return JSON for API requests.
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request, Throwable $exception) =>
+            fn (Request $request, \Throwable $exception) =>
                 $request->is('api/*')
         );
 
