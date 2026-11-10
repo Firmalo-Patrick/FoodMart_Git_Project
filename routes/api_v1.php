@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\FoodController;
 use App\Http\Controllers\Api\V1\AuthorsController;
 use App\Http\Controllers\Api\V1\UserFoodsController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes: no token needed
@@ -15,6 +16,16 @@ Route::prefix('auth')->group(function () {
 // Protected routes: requires a valid JWT token
 Route::middleware('auth:api')->group(function () {
 
+        // Users: list, show, create, update, replace, and delete
+    // GET    /api/v1/users
+    // GET    /api/v1/users/{user}
+    // POST   /api/v1/users
+    // PUT    /api/v1/users/{user}
+    // PATCH  /api/v1/users/{user}
+    // DELETE /api/v1/users/{user}
+
+    Route::apiResource('users', UserController::class);
+    
     // Authentication routes
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);

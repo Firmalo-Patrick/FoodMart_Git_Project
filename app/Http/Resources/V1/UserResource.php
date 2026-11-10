@@ -20,6 +20,9 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
 
+            // true for managers, false for everyone else
+            'isManager' => $this->is_manager,
+
             'createdAt' => $this->created_at,
             'updatedAt' => $this->updated_at,
 
