@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Permissions\V1\Abilities;
+
 class ReplaceFoodRequest extends BaseFoodRequest
 {
     public function authorize(): bool

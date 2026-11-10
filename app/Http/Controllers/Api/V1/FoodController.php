@@ -19,9 +19,12 @@ class FoodController extends APIController
     public function store(StoreFoodRequest $request)
     {
         if ($this->isAble('store', Food::class)) {
-            return new FoodResource(
-                Food::create($request->mappedAttributes())
+
+            $food = Food::create(
+                $request->mappedAttributes()
             );
+
+            return new FoodResource($food);
         }
 
         return $this->notAuthorized(
@@ -56,6 +59,7 @@ class FoodController extends APIController
     public function destroy(Food $food)
     {
         if ($this->isAble('delete', $food)) {
+
             $food->delete();
 
             return $this->ok(

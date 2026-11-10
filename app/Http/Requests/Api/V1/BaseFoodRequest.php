@@ -10,17 +10,13 @@ use Illuminate\Foundation\Http\FormRequest;
 class BaseFoodRequest extends FormRequest
 {
     /**
-     * Converts the nested JSON:API payload into database columns.
-     * Only keys that were actually sent are returned,
-     * which is what makes PATCH work.
-     *
-     * Example: data.attributes.food -> food_name
+     * Converts JSON:API payload into database columns.
+     * Only fields sent by the client are returned.
      */
     public function mappedAttributes(array $otherAttributes = []): array
     {
-        // JSON path in the request -> column in the foods table
         $attributeMap = array_merge([
-            'data.attributes.food' => 'food_name',
+            'data.attributes.food_name' => 'food_name',
             'data.attributes.description' => 'description',
             'data.attributes.status' => 'status',
             'data.relationships.user.data.id' => 'user_id',
@@ -29,7 +25,6 @@ class BaseFoodRequest extends FormRequest
         $attributesToUpdate = [];
 
         foreach ($attributeMap as $key => $attribute) {
-            // Keep the value only if the client sent that field
             if ($this->has($key)) {
                 $attributesToUpdate[$attribute] = $this->input($key);
             }
@@ -40,7 +35,6 @@ class BaseFoodRequest extends FormRequest
 
     /**
      * Custom validation messages.
-     * The key format is "field.rule".
      */
     public function messages(): array
     {

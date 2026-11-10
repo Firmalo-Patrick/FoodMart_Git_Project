@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use App\Policies\V1\Abilities;
+use App\Permissions\V1\Abilities;
 
 class StoreFoodRequest extends BaseFoodRequest
 {
     /**
-     * Who may send this request is decided by FoodPolicy.
+     * Authorization is handled by FoodPolicy.
      */
     public function authorize(): bool
     {
@@ -15,7 +15,7 @@ class StoreFoodRequest extends BaseFoodRequest
     }
 
     /**
-     * Validation rules for creating a food.
+     * Validation rules for creating food.
      */
     public function rules(): array
     {
@@ -23,26 +23,32 @@ class StoreFoodRequest extends BaseFoodRequest
             ? 'data.relationships.user.data.id'
             : 'user';
 
+        $user = $this->user();
+
+        $userRule = 'required|integer|exists:users,id';
+
         $rules = [
             'data' => 'required|array',
             'data.attributes' => 'required|array',
-            'data.attributes.food' => 'required|string',
+
+            'data.attributes.food_name' => 'required|string',
             'data.attributes.description' => 'required|string',
             'data.attributes.status' => 'required|string|in:A,C,H,X',
-            $userIdAttr => 'required|integer|exists:users,id',
+
+            // Regular users can only create food for themselves.
+            $userIdAttr => $userRule . '|in:' . $user->id,
         ];
 
-        $user = $this->user();
-
-        if ($user && $user->tokenCan(Abilities::CreateOwnFood)) {
-            $rules[$userIdAttr] .= '|in:' . $user->id;
+        // Managers can create food for other users.
+        if ($user->tokenCan(Abilities::CreateFood)) {
+            $rules[$userIdAttr] = $userRule;
         }
 
         return $rules;
     }
 
     /**
-     * Runs before validation.
+     * Prepare request data before validation.
      */
     protected function prepareForValidation(): void
     {

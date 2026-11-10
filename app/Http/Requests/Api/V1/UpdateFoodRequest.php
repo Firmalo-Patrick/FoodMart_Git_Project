@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use App\Policies\V1\Abilities;
+use App\Permissions\V1\Abilities;
 
 class UpdateFoodRequest extends BaseFoodRequest
 {
@@ -20,7 +20,7 @@ class UpdateFoodRequest extends BaseFoodRequest
             'data' => 'required|array',
             'data.attributes' => 'sometimes|array',
 
-            'data.attributes.food' =>
+            'data.attributes.food_name' =>
                 'sometimes|string',
 
             'data.attributes.description' =>
@@ -29,15 +29,16 @@ class UpdateFoodRequest extends BaseFoodRequest
             'data.attributes.status' =>
                 'sometimes|string|in:A,C,H,X',
 
-            'data.relationships.user.data.id' =>
-                'sometimes|integer|exists:users,id',
+            // Regular users cannot change the food author.
+            'data.relationships.user.data.id' => 'prohibited',
         ];
 
         $user = $this->user();
 
-        // Regular users cannot change the author.
-        if ($user && $user->tokenCan(Abilities::UpdateOwnFood)) {
-            $rules['data.relationships.user'] = 'prohibited';
+        // Managers may change the food author.
+        if ($user->tokenCan(Abilities::UpdateFood)) {
+            $rules['data.relationships.user.data.id'] =
+                'sometimes|integer|exists:users,id';
         }
 
         return $rules;
